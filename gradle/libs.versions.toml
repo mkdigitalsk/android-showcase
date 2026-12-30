@@ -74,6 +74,31 @@ paparazzi = "2.0.0-alpha05"
 detekt = "2.0.0-alpha.5"
 detektCompose = "0.6.8"
 
+# Guava, a floor on every classpath, the release runtime included: media3, CameraX, Room and Hilt's compilers, AGP and
+# Paparazzi bring an older Guava — GHSA-xxph-c9ww-hj94 is fixed by 33.7.2. It goes when each of them ships it.
+guava = "33.8.0-jre"
+
+# Tool classpath floors — a dependency a plugin or a build tool brings, raised where no release of it carries the fix
+# yet. Each goes when that tool ships the fixed version; none reaches the app's release runtime classpath.
+# Firebase App Distribution brings an older Netty through grpc-netty — GHSA-c4c3-7fpv-j4q5 and the other Netty
+# advisories are fixed by 4.1.137.
+classpathNetty = "4.1.142.Final"
+# AGP brings an older Bouncy Castle through sdk-common and lint, Paparazzi one of its own — GHSA-9pwp-9qqc-pr26 and
+# the other Bouncy Castle advisories are fixed by 1.85.
+classpathBouncyCastle = "1.87"
+# AGP brings an older jose4j through bundletool — GHSA-3677-xxcr-wjqv is fixed by 0.9.6.
+classpathJose4j = "0.9.7"
+# AGP brings an older JDOM through jetifier-processor, which ships no more releases — GHSA-2363-cqg2-863c is fixed by
+# 2.0.6.1.
+classpathJdom2 = "2.0.6.1"
+# AGP and Paparazzi bring an older Commons Lang through commons-compress — GHSA-j288-q9x7-2f5v is fixed by 3.18.0.
+classpathCommonsLang3 = "3.22.0"
+# Paparazzi brings an older Commons Compress through sdk-common — GHSA-4g9r-vxhx-9pgx and GHSA-4265-ccf5-phj5 are fixed
+# by 1.26.0.
+classpathCommonsCompress = "1.28.0"
+# AGP's lint and Paparazzi bring an older HttpClient through httpmime — GHSA-7r82-7xv7-xcpj is fixed by 4.5.13.
+classpathHttpClient = "4.5.14"
+
 [libraries]
 # Android / AndroidX Core
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
@@ -166,6 +191,32 @@ paparazzi = {group = "app.cash.paparazzi", name = "paparazzi", version.ref = "pa
 
 # Code Quality
 detekt-compose = { module = "io.nlopez.compose.rules:detekt", version.ref = "detektCompose" }
+
+# A constraint on every classpath, never a dependency of the app
+guava = { module = "com.google.guava:guava", version.ref = "guava" }
+
+# Tool classpath floors — constraints only, never a dependency of the app
+classpath-netty-bom = { module = "io.netty:netty-bom", version.ref = "classpathNetty" }
+classpath-bouncycastle-bcprov = { module = "org.bouncycastle:bcprov-jdk18on", version.ref = "classpathBouncyCastle" }
+classpath-bouncycastle-bcpkix = { module = "org.bouncycastle:bcpkix-jdk18on", version.ref = "classpathBouncyCastle" }
+classpath-bouncycastle-bcutil = { module = "org.bouncycastle:bcutil-jdk18on", version.ref = "classpathBouncyCastle" }
+classpath-jose4j = { module = "org.bitbucket.b_c:jose4j", version.ref = "classpathJose4j" }
+classpath-jdom2 = { module = "org.jdom:jdom2", version.ref = "classpathJdom2" }
+classpath-commons-lang3 = { module = "org.apache.commons:commons-lang3", version.ref = "classpathCommonsLang3" }
+classpath-commons-compress = { module = "org.apache.commons:commons-compress", version.ref = "classpathCommonsCompress" }
+classpath-httpclient = { module = "org.apache.httpcomponents:httpclient", version.ref = "classpathHttpClient" }
+
+[bundles]
+classpath-floors = [
+    "classpath-bouncycastle-bcprov",
+    "classpath-bouncycastle-bcpkix",
+    "classpath-bouncycastle-bcutil",
+    "classpath-jose4j",
+    "classpath-jdom2",
+    "classpath-commons-lang3",
+    "classpath-commons-compress",
+    "classpath-httpclient",
+]
 
 [plugins]
 # Android

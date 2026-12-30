@@ -1,5 +1,15 @@
 import dev.detekt.gradle.extensions.DetektExtension
 
+buildscript {
+    dependencies {
+        classpath(platform(libs.classpath.netty.bom))
+        constraints {
+            libs.bundles.classpath.floors.get().forEach { classpath(it) }
+            classpath(libs.guava)
+        }
+    }
+}
+
 plugins {
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.android.library) apply false
@@ -12,6 +22,7 @@ plugins {
     alias(libs.plugins.google.services) apply false
     alias(libs.plugins.fb.crashlytics) apply false
     alias(libs.plugins.firebase.distribution) apply false
+    alias(libs.plugins.paparazzi) apply false
 }
 
 /**

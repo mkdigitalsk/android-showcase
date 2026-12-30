@@ -237,3 +237,22 @@ dependencies {
     debugImplementation(libs.compose.ui.test.manifest)
     debugImplementation(libs.firebase.app.check.debug)
 }
+
+/**
+ * Where lint and Paparazzi's layoutlib resolve their own dependencies — neither reaches the release runtime classpath.
+ */
+val toolClasspaths = listOf("testImplementation", "androidLintTool")
+
+dependencies {
+    constraints {
+        toolClasspaths.forEach { configuration ->
+            libs.bundles.classpath.floors.get().forEach { add(configuration, it) }
+        }
+    }
+}
+
+configurations.matching { it.isCanBeDeclared }.configureEach {
+    project.dependencies.constraints.add(name, libs.guava) {
+        because("GHSA-xxph-c9ww-hj94")
+    }
+}
